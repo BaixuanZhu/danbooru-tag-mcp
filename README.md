@@ -7,6 +7,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows&logoColor=white)](#install)
 [![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![License: MIT](https://img.shields.io/github/license/BaixuanZhu/danbooru-tag-mcp)](LICENSE)
+[![BaixuanZhu/danbooru-tag-mcp MCP server](https://glama.ai/mcp/servers/BaixuanZhu/danbooru-tag-mcp/badges/score.svg)](https://glama.ai/mcp/servers/BaixuanZhu/danbooru-tag-mcp)
 
 A Danbooru tag lookup [MCP](https://modelcontextprotocol.io) server for local AI
 image generation. Your AI client looks tags up instead of recalling them —

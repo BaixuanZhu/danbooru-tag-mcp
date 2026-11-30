@@ -7,6 +7,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows&logoColor=white)](#安装)
 [![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![License: MIT](https://img.shields.io/github/license/BaixuanZhu/danbooru-tag-mcp)](LICENSE)
+[![BaixuanZhu/danbooru-tag-mcp MCP server](https://glama.ai/mcp/servers/BaixuanZhu/danbooru-tag-mcp/badges/score.svg)](https://glama.ai/mcp/servers/BaixuanZhu/danbooru-tag-mcp)
 
 面向本地 AI 出图的 Danbooru 标签查询 [MCP](https://modelcontextprotocol.io) 服务器。客户端在写提示词之前先去查，而不是凭记忆拼：准确名称、别名、分类、帖子数、共现统计与 wiki 规则，查完再落笔。
 
