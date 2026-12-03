@@ -1,0 +1,2 @@
+{"file": ".trellis/tasks/12-03-volatile-bootstrap-guard/research/volatile-go-run-paths.md", "reason": "Probe evidence (hot-cache go run path, empty GOCACHE in child, go env file) and the jvm e76de34 contract to port: root set, precedence, parsing rules"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend guidelines entry point and pre-development checklist"}
