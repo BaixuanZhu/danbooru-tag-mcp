@@ -6,6 +6,24 @@ when tagging.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-03
+
+### Fixed
+
+- The startup PATH bootstrap no longer registers volatile Go build
+  locations. A hot-cache `go run` executes the binary straight from the
+  build cache (`...\go-build\<hash>-d`), which the previous Temp-only guard
+  did not recognize as ephemeral: the cache directory would have been added
+  to the user PATH and become a dead link once Go cleaned the cache. The
+  guard now treats the system Temp dir, `GOTMPDIR` and `GOCACHE` (resolved
+  from the process environment, then the `go env -w` file, then the default
+  cache root) as volatile and skips the registration for all of them, so
+  hacking on the server with a bare `go run` leaves the user PATH
+  untouched. Installed copies are unaffected — a stable install directory
+  still registers itself on first run. The online integration smoke now
+  asserts the user PATH stays clean across cold/hot `go run` and a
+  custom-`GOCACHE` configuration.
+
 ## [0.8.0] - 2026-11-28
 
 ### Added
