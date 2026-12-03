@@ -39,7 +39,8 @@ func main() {
 	// run, idempotent). This lets MCP client configs use the bare command name
 	// "danbooru-tag-mcp". Skipped when (see app.BootstrapEnabled): dev builds
 	// (make build injects off), DANBOORU_MCP_NO_BOOTSTRAP non-empty, or the
-	// exe is under the system Temp dir (go run temp binary).
+	// exe is under a volatile root (system Temp, GOTMPDIR, GOCACHE or the
+	// default go-build cache — where a go run binary executes from).
 	if app.BootstrapEnabled() {
 		env.EnsureUserPath()
 	}

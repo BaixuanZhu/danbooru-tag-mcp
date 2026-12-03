@@ -18,6 +18,7 @@ This directory contains guidelines for backend development. Fill in each file wi
 | [Database Guidelines](./database-guidelines.md) | ORM patterns, queries, migrations | To fill |
 | [Error Handling](./error-handling.md) | Error types, handling strategies | Partial (common mistakes) |
 | [Resilience](./resilience.md) | Retry, error shrink, upstream-unavailable contracts | Filled |
+| [Bootstrap Guard](./bootstrap-guard.md) | Volatile-path guard for the PATH bootstrap (go run hot cache, GOCACHE/GOENV precedence) | Filled |
 | [Tool Contracts](./tool-contracts.md) | Executable request/response contracts of the MCP tools, one scenario per cross-layer behavior | Filled (count mode, multi-tag scan, lift ranking) |
 | [Quality Guidelines](./quality-guidelines.md) | Code standards, forbidden patterns | To fill |
 | [Logging Guidelines](./logging-guidelines.md) | Structured logging, log levels | To fill |

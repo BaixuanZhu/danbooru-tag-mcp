@@ -8,13 +8,25 @@
 # 2024 the fixture-based unit tests stayed green — only a live call catches
 # that.
 #
-# Isolation: DANBOORU_MCP_NO_BOOTSTRAP=1 is exported unconditionally below,
-# so the test binary never writes the user PATH or registry (even when a
-# release-flavored exe is passed in). Every call hits the live Danbooru API
-# structurally: the response cache was removed in 0.7.0, so there is nothing
-# to serve from but the network — this is the upstream-drift canary. The only
-# file written is a temp output file, removed on exit; nothing outside the
-# repo is modified.
+# Isolation: DANBOORU_MCP_NO_BOOTSTRAP=1 is exported below, so the test
+# binary never writes the user PATH or registry during the MCP smoke (even
+# when a release-flavored exe is passed in). Every call hits the live
+# Danbooru API structurally: the response cache was removed in 0.7.0, so
+# there is nothing to serve from but the network — this is the upstream-drift
+# canary. Files written: a temp output file and a repo-local guard temp dir,
+# both removed on exit; nothing outside the repo is modified (the one
+# deliberate exception is documented in the bootstrap guard paragraph).
+#
+# Bootstrap guard section: after the MCP assertions the script runs
+# "go run . version" with DANBOORU_MCP_NO_BOOTSTRAP emptied per command (the
+# one place the isolation export above is lifted) - twice on the default
+# cache (a cold run executes from Temp, a hot run from the go-build cache)
+# and twice with GOENV pointing at a temp env file that sets a custom GOCACHE
+# outside Temp - then asserts the raw registry user PATH gained no go-build
+# entry. A guard REGRESSION writes the ephemeral path into the real user PATH
+# before the assertion fires: back up your user PATH before running locally;
+# the CI runner is disposable. This section needs the Go toolchain, cygpath
+# and powershell (Git Bash on Windows).
 #
 # Usage:
 #   bash scripts/integration-test.sh [exe]
@@ -484,3 +496,73 @@ if failures:
     sys.exit('[integration] %d check(s) FAILED' % len(failures))
 print('[integration] all checks passed')
 PYEOF
+
+echo ""
+echo "[integration] bootstrap guard: go run must not register volatile build paths"
+
+# Preflight: a missing tool must fail loudly here — inside the assert
+# pipelines below a broken powershell would read as "PATH clean" and pass.
+for tool in go cygpath powershell; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "[integration] $tool is required for the bootstrap guard section" >&2
+    exit 1
+  fi
+done
+
+# user_path_raw prints the raw HKCU user PATH (REG_EXPAND_SZ, unexpanded) so
+# the assertions below grep exactly what a bootstrap would have written.
+user_path_raw() {
+  powershell -NoProfile -Command "(Get-Item 'HKCU:\Environment').GetValue('Path','', 'DoNotExpandEnvironmentNames')" | tr -d '\r'
+}
+
+# assert_path_absent <desc> <needle>: hard-fail when the raw user PATH
+# contains <needle> (case-insensitive literal substring).
+assert_path_absent() {
+  local desc="$1" needle="$2"
+  if user_path_raw | grep -qiF -- "$needle"; then
+    echo "[integration] FAIL $desc (user PATH contains: $needle)" >&2
+    exit 1
+  fi
+  echo "  ok   $desc"
+}
+
+# go_run_version <VAR=value ...>: run "go run . version" once with the given
+# per-command environment overrides, capturing the output and failing loudly
+# when the command itself fails (set -e would otherwise abort without it).
+go_run_version() {
+  local rc=0 out
+  out="$(env "$@" go run . version 2>&1)" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "[integration] FAIL go run . version (rc=$rc; env overrides: $*)" >&2
+    printf '%s\n' "$out" | sed 's/^/      /' >&2
+    exit 1
+  fi
+}
+
+# Case A: default cache locations. Running twice guarantees the hot-cache
+# path executes: a cold first run compiles into Temp\go-build<N> and the
+# second executes the cached binary straight from the go-build cache root
+# (the <hash>-d dir); on an already-warm cache both runs are hot. Either way
+# the written path contains "go-build", so one needle covers both. The
+# per-command empty value is treated as unset by the guard, so the bootstrap
+# decision really runs.
+go_run_version DANBOORU_MCP_NO_BOOTSTRAP=
+go_run_version DANBOORU_MCP_NO_BOOTSTRAP=
+assert_path_absent "user PATH has no go-build entry after go run (cold+hot cache)" "go-build"
+
+# Case B: a persisted custom GOCACHE (go env -w writes the go env file, not
+# the environment). GOENV points the toolchain at a temp env file; the unique
+# temp dir name is the needle so only this scenario's cache can match. The
+# temp dir must NOT come from plain mktemp: Git Bash /tmp IS the system Temp
+# dir, and an exe under Temp is skipped by the pre-fix Temp-only guard too,
+# which would make this case vacuous. Inside the repo only the go-env-file
+# layer can catch it; the trap removes it and .gitignore covers a stray one.
+GUARD_TMP="$(mktemp -d "$PWD/.guard-tmp.XXXXXX")"
+trap 'rm -f "$OUT"; rm -rf "$GUARD_TMP"' EXIT
+mkdir -p "$GUARD_TMP/cache"
+printf 'GOCACHE=%s\n' "$(cygpath -w "$GUARD_TMP/cache")" > "$GUARD_TMP/goenv"
+go_run_version DANBOORU_MCP_NO_BOOTSTRAP= GOENV="$(cygpath -w "$GUARD_TMP/goenv")"
+go_run_version DANBOORU_MCP_NO_BOOTSTRAP= GOENV="$(cygpath -w "$GUARD_TMP/goenv")"
+assert_path_absent "user PATH has no custom GOCACHE entry after go run" "$(basename "$GUARD_TMP")"
+
+echo "[integration] bootstrap guard checks passed"

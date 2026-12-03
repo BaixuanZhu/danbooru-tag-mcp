@@ -455,8 +455,15 @@ inheritance; this is documented in the plugin README.
   metadata) — covered by checksums + attestation only; documented in README.
 - **Bootstrap guards** (`app.BootstrapEnabled`): skip when any holds —
   `DANBOORU_MCP_NO_BOOTSTRAP` non-empty, build-injected `Bootstrap=off`
-  (`make build` dev artifacts), or the exe is under the system Temp dir (`go
-  run` temp binary). Prevents ephemeral paths from being written into user PATH.
+  (`make build` dev artifacts), or the exe is under a volatile root: system
+  Temp, `GOTMPDIR`, `GOCACHE` (`off` skips the cache root), or the default
+  `{UserCacheDir}/go-build`. `GOCACHE`/`GOTMPDIR` resolve with Go's
+  precedence — non-empty env var > go env file (`GOENV` names it, default
+  `{UserConfigDir}/go/env`, `GOENV=off` disables) > built-in default —
+  because a hot-cache `go run` child sees both vars empty and `go env -w`
+  persists to the file, not the environment. Prevents ephemeral paths from
+  being written into user PATH; the integration script's bootstrap-guard
+  section asserts a clean user PATH after `go run` rounds.
 - Credentials come from `DANBOORU_LOGIN` / `DANBOORU_API_KEY` env vars; when
   unset the client is anonymous (rate and content limits apply).
 - **Local credentials file**: `.env` at the repo root may hold
