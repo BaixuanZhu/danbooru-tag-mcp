@@ -72,3 +72,25 @@ Landed the five 11-28 backlog Trellis tasks on main as five work commits plus on
 ### Next Steps
 
 - Registry republish after maintainer confirmation; rotate the old leaked API key; upgrade the PixAI machine's copy; CHANGELOG stays under ## [Unreleased] until the next version tag
+
+
+## Session 3: Volatile-path bootstrap guard (task 12-03, released as 0.8.1)
+<!-- trellis-session: v=2 fp=c4344f6f3986b379 -->
+
+**Date**: 2026-12-03
+**Task**: Volatile-path bootstrap guard (task 12-03, released as 0.8.1)
+**Branch**: `main`
+
+### Summary
+
+Ported the jvm volatile-path guard: bootstrap root set Temp/GOTMPDIR/GOCACHE with env > go env file > default precedence; integration smoke gained a bootstrap-guard section (cold/hot go run + GOENV custom cache) proven by a negative control with PATH snapshot/restore; spec backend/bootstrap-guard.md; released as v0.8.1
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `093f730` | fix: bootstrap guard skips volatile go run locations - root set Temp/GOTMPDIR/GOCACHE (env > go env file > default) replaces the Temp-only check that missed hot-cache go run; integration smoke now asserts the user PATH stays clean |
+
+### Status
+
+[OK] **Completed**
